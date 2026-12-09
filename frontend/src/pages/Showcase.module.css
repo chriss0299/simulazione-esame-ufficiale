@@ -247,12 +247,6 @@
   color: var(--muted);
 }
 
-.address {
-  max-width: 320px;
-  font-style: normal;
-  color: var(--muted);
-}
-
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -268,7 +262,7 @@
   overflow: hidden;
 }
 
-.video {
+.cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -319,12 +313,6 @@
   gap: 12px;
   padding-top: 16px;
   border-top: 1px solid var(--chip);
-}
-
-.price {
-  font-family: var(--mantine-font-family-headings);
-  font-weight: 600;
-  font-size: 22px;
 }
 
 .more {

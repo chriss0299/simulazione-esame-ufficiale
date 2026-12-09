@@ -46,10 +46,6 @@ Chiunque può registrarsi e la registrazione crea sempre uno studente. I docenti
 
 Chi apre una pagina dell'altro ruolo torna a `/app`. I permessi li controlla comunque l'API.
 
-Nella vetrina i testi tra parentesi quadre (`[PREZZO]`, `[DATA]`, `[INDIRIZZO]`, `[CITTÀ]`, `[ORARI]`) sono
-segnaposto. I video dei corsi non sono nel repository: i lettori cercano
-`frontend/public/videos/corso-web.mp4`, `corso-design.mp4` e `corso-data.mp4`.
-
 ## Stack
 
 | Parte | Tecnologie | Cartella |

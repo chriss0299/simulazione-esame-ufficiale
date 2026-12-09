@@ -187,8 +187,8 @@ try {
   await section('Pubblico: login e registrazione', async () => {
     await goto('/')
     check('vetrina su /', await waitFor(`text(document.querySelector('h1')).includes('Impara a creare il web')`))
-    check('vetrina: 7 immagini presenti', await ev(`Promise.all([...document.images].map((i) => fetch(i.src).then((r) => r.ok))).then((ok) => ok.length === 7 && ok.every(Boolean))`))
-    check('vetrina: 3 video con il percorso pronto', await ev(`[...document.querySelectorAll('video source')].map((v) => v.getAttribute('src')).join() === '/videos/corso-web.mp4,/videos/corso-design.mp4,/videos/corso-data.mp4'`))
+    check('vetrina: 10 immagini presenti', await ev(`Promise.all([...document.images].map((i) => fetch(i.src).then((r) => r.ok))).then((ok) => ok.length === 10 && ok.every(Boolean))`))
+    check('vetrina: nessun segnaposto, video o link interno a vuoto', await ev(`!['[DATA]', '[PREZZO]', '[INDIRIZZO]', '[CITTÀ]', '[ORARI]'].some((p) => document.body.innerText.includes(p)) && !document.querySelector('video') && [...document.querySelectorAll('a[href^="#"]')].every((a) => document.getElementById(a.getAttribute('href').slice(1)))`))
     check('vetrina: Iscriviti porta alla registrazione', await ev(`button('Iscriviti').getAttribute('href') === '/register'`))
     await shot('vetrina')
     await ev(`click('Accedi')`)

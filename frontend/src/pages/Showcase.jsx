@@ -31,7 +31,7 @@ function Showcase() {
           <div className={classes.heroContent}>
             <p className={classes.pill}>
               <span aria-hidden="true" className={classes.dot} />
-              Iscrizioni aperte · prossima partenza [DATA]
+              Iscrizioni aperte
             </p>
             <h1 id="hero-title" className={classes.heroTitle}>
               Impara a creare il web.<br />Dal primo tag al primo lavoro.
@@ -54,16 +54,14 @@ function Showcase() {
           <div className={classes.sectionHead}>
             <div className={classes.titles}>
               <p className={classes.eyebrow}>I corsi</p>
-              <h2 id="corsi-title" className={classes.sectionTitle}>Guarda un estratto, poi scegli il tuo percorso</h2>
+              <h2 id="corsi-title" className={classes.sectionTitle}>Scegli il tuo percorso</h2>
             </div>
-            <p className={classes.aside}>Ogni corso ha un video d'esempio: è una lezione vera, così sai già cosa ti aspetta.</p>
+            <p className={classes.aside}>Tre percorsi, ognuno con un progetto finale da mettere nel portfolio.</p>
           </div>
           <div className={classes.cards}>
             {COURSES.map((course) => (
               <article key={course.title} className={classes.card}>
-                <video controls preload="none" poster={course.poster} className={classes.video} aria-label={`Video d'esempio del corso ${course.title}`}>
-                  <source src={course.video} type="video/mp4" />
-                </video>
+                <img src={course.image} alt="" loading="lazy" className={classes.cover} />
                 <div className={classes.cardBody}>
                   <div className={classes.tags}>
                     <span className={classes.tag}>{course.level}</span>
@@ -72,8 +70,9 @@ function Showcase() {
                   <h3 className={classes.cardTitle}>{course.title}</h3>
                   <p className={classes.cardText}>{course.text}</p>
                   <div className={classes.cardFooter}>
-                    <span className={classes.price}>[PREZZO]</span>
-                    <a href="#iscrizione" className={classes.more}>Dettagli<Icon name="arrow" /></a>
+                    <Link to="/register" className={classes.more} aria-label={`Iscriviti al corso ${course.title}`}>
+                      Iscriviti<Icon name="arrow" />
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -105,9 +104,6 @@ function Showcase() {
               <p className={classes.eyebrow}>La sede</p>
               <h2 id="sede-title" className={classes.sectionTitle}>Online quando vuoi, in sede quando serve</h2>
             </div>
-            <address className={classes.address}>
-              [INDIRIZZO], [CITTÀ]<br />Aperta dal lunedì al venerdì, [ORARI]
-            </address>
           </div>
           <div className={classes.bento}>
             {PHOTOS.map((photo) => (
@@ -120,13 +116,12 @@ function Showcase() {
               />
             ))}
             <div className={classes.openDay}>
-              <p className={classes.openDayTitle}>Vieni a trovarci per un open day</p>
-              <a href="#iscrizione" className={classes.openDayLink}>Prenota la visita</a>
+              <p className={classes.openDayTitle}>Pronto a iniziare?</p>
+              <Link to="/register" className={classes.openDayLink}>Iscriviti</Link>
             </div>
           </div>
         </section>
 
-        <section id="iscrizione" aria-label="Iscrizione" />
       </main>
 
       <footer className={classes.footer}>
@@ -135,7 +130,6 @@ function Showcase() {
           <ul className={classes.footerLinks}>
             <li><a href="#corsi">Corsi</a></li>
             <li><a href="#sede">Sede</a></li>
-            <li><a href="#iscrizione">Contatti</a></li>
           </ul>
         </div>
       </footer>

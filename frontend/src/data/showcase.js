@@ -4,31 +4,28 @@ export const COURSES = [
     level: 'Principiante',
     length: '12 settimane',
     text: 'HTML, CSS, JavaScript e React: costruisci e pubblichi siti veri, un progetto alla volta.',
-    video: '/videos/corso-web.mp4',
-    poster: '/images/sede-dettaglio.jpg',
+    image: '/images/sede-dettaglio.jpg',
   },
   {
     title: 'UI/UX Design',
     level: 'Intermedio',
     length: '8 settimane',
     text: 'Dalla ricerca utente al prototipo: progetta interfacce chiare, accessibili e pronte per lo sviluppo.',
-    video: '/videos/corso-design.mp4',
-    poster: '/images/sede-coworking.jpg',
+    image: '/images/sede-coworking.jpg',
   },
   {
     title: 'Data & AI',
     level: 'Intermedio',
     length: '10 settimane',
     text: 'SQL, Python e basi di machine learning: trasforma i dati in grafici e decisioni.',
-    video: '/videos/corso-data.mp4',
-    poster: '/images/sede-aula.jpg',
+    image: '/images/sede-aula.jpg',
   },
 ]
 
 export const STEPS = [
   {
     title: 'Scegli il corso',
-    text: "Guardi il video d'esempio, fai un colloquio orientativo gratuito e scegli il percorso giusto.",
+    text: 'Fai un colloquio orientativo gratuito e scegli il percorso giusto.',
   },
   {
     title: 'Studia dove vuoi',
