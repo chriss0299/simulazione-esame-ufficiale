@@ -1,70 +1,153 @@
-# Academy — Gestione percorsi formativi
+# Academy
 
-Applicazione web per gestire un'Academy online: un catalogo di corsi, le assegnazioni dei corsi agli studenti
-con scadenza e stato, e le statistiche di completamento per mese e categoria.
+Applicazione web per gestire i corsi di un'Academy online: catalogo dei corsi, assegnazioni agli studenti con
+scadenza e stato, statistiche di completamento per mese e categoria.
 
-Prova pratica d'esame 03, *"Academy Aziendale: Gestione Percorsi Formativi Interni"*.
-Ho scelto di ambientarla in un'Academy online invece che in un'azienda: cambiano solo i nomi, le
-funzionalità restano quelle chieste.
+È la consegna della prova pratica 03, "Academy Aziendale: gestione percorsi formativi interni". L'app è
+ambientata in un'Academy online invece che in un'azienda: cambiano i nomi, le funzionalità sono quelle della
+traccia.
 
-| Nella traccia | In questa applicazione |
+| Nella traccia | Nell'app |
 |---|---|
-| Dipendente | **Studente** (ruolo `studente`) |
-| Referente Academy | **Docente** (ruolo `docente`) |
-| Elenco dipendenti | pagina **Studenti** |
+| Dipendente | Studente (ruolo `studente`) |
+| Referente Academy | Docente (ruolo `docente`) |
+| Elenco dipendenti | Pagina Studenti |
 
-| Parte | Tecnologia | Cartella |
+L'app gira solo in locale.
+
+## Funzionalità
+
+Studente:
+- Home: contatori dei corsi da completare, scaduti e completati, e le prossime 5 scadenze.
+- I miei corsi: le proprie assegnazioni, con filtri per stato, categoria e periodo di scadenza. Per ogni corso
+  c'è il dettaglio e, se il corso è aperto e già iniziato, il pulsante "Segna come completato".
+
+Docente:
+- Catalogo corsi: elenco con filtri per categoria e stato. Il docente crea, modifica, disattiva e riattiva i
+  corsi, ed elimina solo quelli senza assegnazioni.
+- Assegnazioni: elenco con filtri per studente, corso, categoria e stato. Il docente assegna solo corsi attivi,
+  modifica date e stato, annulla ed elimina.
+- Studenti: elenco degli studenti e creazione di nuovi studenti.
+- Statistiche: corsi assegnati, completati e percentuale di completamento per mese di assegnazione e categoria,
+  con filtri per mese o intervallo di mesi, categoria e studente. Le assegnazioni annullate non contano.
+
+Chiunque può registrarsi e la registrazione crea sempre uno studente. I docenti arrivano dai dati di test.
+
+| Indirizzo | Pagina | Ruolo |
 |---|---|---|
-| Frontend (CSR) | React 19, Vite, Mantine, con la grafica del mockup Nexo Academy | `frontend/` |
-| Backend (API REST) | Node.js 22, Express 5, JWT, bcrypt | `api/` |
-| Database | PostgreSQL 18 (Docker), con pgAdmin | `db/` |
-| Test API | collection Postman | `postman/` |
+| `/` | vetrina pubblica (Nexo Academy) | tutti |
+| `/login`, `/register` | accesso e registrazione | tutti |
+| `/app` | Home | studente e docente |
+| `/app/i-miei-corsi` | I miei corsi | studente |
+| `/app/corsi` | Catalogo corsi | docente |
+| `/app/assegnazioni` | Assegnazioni | docente |
+| `/app/studenti` | Studenti | docente |
+| `/app/statistiche` | Statistiche | docente |
 
-L'applicazione gira solo in locale: non è stata pubblicata online.
+Chi apre una pagina dell'altro ruolo torna a `/app`. I permessi li controlla comunque l'API.
+
+Nella vetrina i testi tra parentesi quadre (`[PREZZO]`, `[DATA]`, `[INDIRIZZO]`, `[CITTÀ]`, `[ORARI]`) sono
+segnaposto. I video dei corsi non sono nel repository: i lettori cercano
+`frontend/public/videos/corso-web.mp4`, `corso-design.mp4` e `corso-data.mp4`.
+
+## Stack
+
+| Parte | Tecnologie | Cartella |
+|---|---|---|
+| Frontend | React 19, Vite, Mantine 9, React Router | `frontend/` |
+| API REST | Node.js 22, Express 5, JWT, bcrypt, pg | `api/` |
+| Database | PostgreSQL 18 e pgAdmin in Docker | `db/` |
+| Test | collection Postman, test dell'interfaccia in Node | `postman/`, `tests/` |
+
+## Requisiti
+
+- Docker con Docker Compose v2 (Docker Desktop su Windows e macOS).
+- Node.js 22 o superiore.
+- Per il test dell'interfaccia: Microsoft Edge o un altro browser basato su Chromium.
 
 ## Avvio in locale
 
-Servono [Docker Desktop](https://www.docker.com/products/docker-desktop/) e [Node.js](https://nodejs.org/) 22 o superiore.
-Tutti i comandi partono dalla cartella del progetto.
+I comandi partono dalla cartella del progetto.
 
-```bash
-# 1. Database e pgAdmin
-docker compose -f db/compose.yaml up -d
+1. Avvia database e pgAdmin:
 
-# 2. Schema e dati di test (lo script cancella e ricrea tutto, si può rilanciare)
-docker cp db/seed.sql academy_db:/tmp/seed.sql
-docker exec academy_db psql -U admin -d academy -v ON_ERROR_STOP=1 -f /tmp/seed.sql
+   ```bash
+   docker compose -f db/compose.yaml up -d
+   ```
 
-# 3. API su http://localhost:3000, in un terminale
-cd api
-cp .env.example .env        # su Windows (cmd o PowerShell): copy .env.example .env
-npm install
-npm run dev
+2. Controlla che il database accetti connessioni, poi carica schema e dati di test:
 
-# 4. Frontend su http://localhost:5173, in un altro terminale
-cd frontend
-npm install
-npm run dev
-```
+   ```bash
+   docker exec academy_db pg_isready -U admin
+   docker cp db/seed.sql academy_db:/tmp/seed.sql
+   docker exec academy_db psql -U admin -d academy -v ON_ERROR_STOP=1 -f /tmp/seed.sql
+   ```
 
-Note:
-- Da Git Bash il passo 2 va lanciato con `MSYS_NO_PATHCONV=1` davanti a `docker exec`, perché Git Bash
-  cambia il percorso `/tmp/...`.
-- Il file `.env.example` funziona così com'è in locale. Per qualsiasi altro uso cambia `JWT_SECRET` con una
-  stringa casuale lunga: se ha meno di 32 caratteri l'API non parte.
-- Il frontend chiama `http://localhost:3000/api`. Per un altro indirizzo copia `frontend/.env.example` in
-  `frontend/.env.local` e cambia `VITE_API_URL`.
+   - `pg_isready` deve rispondere `accepting connections`; se non lo fa, aspetta qualche secondo e riprova.
+   - Lo script cancella e ricrea tutto: rilancialo quando vuoi tornare ai dati iniziali.
+   - Il file si copia nel container invece di passarlo con `<`, perché il pipe di PowerShell rovina le lettere
+     accentate.
+   - Da Git Bash scrivi `MSYS_NO_PATHCONV=1` davanti all'ultimo comando, altrimenti Git Bash cambia il percorso
+     `/tmp/seed.sql`.
+
+3. Avvia l'API su http://localhost:3000:
+
+   ```bash
+   cd api
+   cp .env.example .env
+   npm install
+   npm run dev
+   ```
+
+   Nel prompt dei comandi di Windows (cmd) usa `copy` al posto di `cp`.
+
+4. In un altro terminale, dalla cartella del progetto, avvia il frontend su http://localhost:5173:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+Apri http://localhost:5173 per la vetrina o http://localhost:5173/login per accedere con le credenziali di test.
+
+API e frontend si fermano con Ctrl+C. Per fermare database e pgAdmin usa `docker compose -f db/compose.yaml down`:
+i dati restano nel volume Docker e tornano al successivo `up`.
+
+### Indirizzi
 
 | Servizio | Indirizzo | Accesso |
 |---|---|---|
-| Frontend | http://localhost:5173 (vetrina) e http://localhost:5173/app (applicazione) | vedi credenziali sotto |
-| API | http://localhost:3000/api | `GET /api/health` → `{"status":"ok"}` |
+| Frontend | http://localhost:5173 | [credenziali di test](#credenziali-e-dati-di-test) |
+| API | http://localhost:3000/api | `GET /api/health` risponde `{"status":"ok"}` |
 | pgAdmin | http://localhost:5051 | `admin@academy.it` / `Admin123!` |
-| PostgreSQL | `localhost:5433`, database `academy` | `admin` / `Admin123!` (in pgAdmin l'host è `db`, la porta `5432`) |
+| PostgreSQL | `localhost:5433`, database `academy` | `admin` / `Admin123!` |
 
-## Credenziali di test
+In pgAdmin il server va aggiunto a mano: host `db`, porta `5432`, utente `admin`, password `Admin123!`.
 
-Tutti gli utenti hanno la password **`Password123`**.
+## Configurazione
+
+L'API legge `api/.env`. Per l'uso in locale `api/.env.example` va bene così com'è.
+
+| Variabile | Predefinito | Uso |
+|---|---|---|
+| `PORT` | `3000` | porta dell'API |
+| `DB_HOST`, `DB_PORT` | `localhost`, `5433` | indirizzo di PostgreSQL |
+| `DB_USER`, `DB_PASSWORD`, `DB_NAME` | nessuno | credenziali e nome del database, obbligatorie senza `DATABASE_URL` |
+| `DATABASE_URL` | nessuno | stringa di connessione al database; se c'è, sostituisce le variabili `DB_*` |
+| `JWT_SECRET` | nessuno | chiave che firma i token, obbligatoria, almeno 32 caratteri |
+| `JWT_EXPIRES_IN` | `8h` | durata dei token |
+| `CORS_ORIGIN` | tutte le origini | origini ammesse, separate da virgola |
+
+Se manca una variabile obbligatoria, o `JWT_SECRET` ha meno di 32 caratteri, l'API si ferma all'avvio e dice
+cosa manca. Fuori dal computer di sviluppo sostituisci `JWT_SECRET` con una stringa casuale lunga.
+
+Il frontend chiama `http://localhost:3000/api`. Per un altro indirizzo copia `frontend/.env.example` in
+`frontend/.env.local` e cambia `VITE_API_URL`.
+
+## Credenziali e dati di test
+
+Tutti gli utenti hanno la password `Password123`. Le credenziali valgono solo per l'ambiente locale.
 
 | Ruolo | Email |
 |---|---|
@@ -79,83 +162,22 @@ Tutti gli utenti hanno la password **`Password123`**.
 | Studente | `chiara.bruno@academy.it` |
 | Studente | `francesco.galli@academy.it` |
 
-**La registrazione è pubblica e crea sempre uno studente.** Il ruolo non si sceglie, perché in un'applicazione
-reale nessuno deve potersi dare da solo il ruolo docente. I docenti arrivano dai dati di test. Anche il docente
-può aggiungere studenti, dalla pagina Studenti.
+`db/seed.sql` carica:
+- 10 utenti: 2 docenti e 8 studenti, ognuno con più assegnazioni.
+- 5 categorie: Programmazione, Data science, Design, Marketing digitale, Lingue.
+- 13 corsi, alcuni obbligatori. Due non sono attivi: "Spagnolo base A1" ha assegnazioni e si può solo
+  disattivare, "Animazioni con Adobe Flash" non ne ha e si può eliminare.
+- 48 assegnazioni da giugno a dicembre 2026: 28 completate, 4 annullate, le altre aperte o scadute. Giulia Verdi
+  ha un corso completato e poi assegnato di nuovo.
 
-## Dati di test
-
-Il file `db/seed.sql` crea lo schema e carica:
-
-- **10 utenti:** 2 docenti e 8 studenti, ognuno con più assegnazioni.
-- **5 categorie:** Programmazione, Data science, Design, Marketing digitale, Lingue.
-- **13 corsi**, alcuni obbligatori. Due non sono attivi:
-  - *Spagnolo base A1* ha assegnazioni, quindi non si può eliminare ma solo disattivare;
-  - *Animazioni con Adobe Flash* non ne ha e si può eliminare.
-- **48 assegnazioni**, da giugno a dicembre 2026, con tutti gli stati: 28 completate, 10 assegnate,
-  6 scadute e 4 annullate. Le scadute sono quelle assegnate con la scadenza già passata. C'è anche un corso
-  completato e poi assegnato di nuovo allo stesso studente (Giulia Verdi).
-
-Lo stato **scaduto** non viene salvato: lo calcola la vista `v_assegnazioni` confrontando la scadenza con la data
-di oggi. Quindi il numero di assegnazioni scadute cresce con il passare dei giorni.
-
-## Pagine
-
-| Indirizzo | Pagina | Per chi |
-|---|---|---|
-| `/` | sito vetrina di Nexo Academy | tutti |
-| `/login` · `/register` | accesso e registrazione | tutti |
-| `/app` | Home | studente e docente |
-| `/app/i-miei-corsi` | I miei corsi | studente |
-| `/app/corsi` | Catalogo corsi | docente |
-| `/app/assegnazioni` | Assegnazioni | docente |
-| `/app/studenti` | Studenti | docente |
-| `/app/statistiche` | Statistiche | docente |
-
-Nella vetrina i testi tra parentesi quadre (`[PREZZO]`, `[DATA]`, `[INDIRIZZO]`, `[CITTÀ]`, `[ORARI]`) sono dati
-ancora da decidere, come nel mockup. I video dei corsi non ci sono ancora: i lettori sono pronti e cercano
-`frontend/public/videos/corso-web.mp4`, `corso-design.mp4` e `corso-data.mp4`.
-
-## Funzionalità per ruolo
-
-**Studente**
-- **Home:**
-  - contatori dei corsi da completare, scaduti e completati;
-  - tabella con le prossime 5 scadenze.
-- **I miei corsi:**
-  - vede solo le proprie assegnazioni: titolo, categoria, durata, date di assegnazione, scadenza e
-    completamento, e stato;
-  - può filtrarle per stato, categoria e periodo di scadenza;
-  - ha il dettaglio di ogni corso e il pulsante **Segna come completato** (solo per i corsi già iniziati e non
-    ancora completati o annullati).
-
-**Docente**
-- **Catalogo corsi:**
-  - elenco con filtri per categoria e stato;
-  - creazione e modifica: titolo, descrizione, categoria, durata in ore, obbligatorio sì o no;
-  - disattivazione e riattivazione;
-  - eliminazione, vietata se il corso ha assegnazioni.
-- **Assegnazioni:**
-  - elenco completo con filtri per studente, corso, categoria e stato;
-  - nuova assegnazione, scegliendo solo tra i corsi attivi, con data di assegnazione e scadenza;
-  - modifica di date e stato, annullamento ed eliminazione.
-- **Studenti:** elenco degli studenti e creazione di un nuovo studente con password.
-- **Statistiche:**
-  - per mese di assegnazione e categoria: corsi assegnati, completati e percentuale di completamento, con
-    barra e riga di totale;
-  - filtri per mese o intervallo di mesi, categoria e studente;
-  - le assegnazioni annullate non sono contate.
-
-Il menu e le pagine sono filtrati per ruolo. Aprendo a mano l'indirizzo di una pagina dell'altro ruolo si
-torna alla Home dell'applicazione (`/app`). Il vero controllo però è nell'API.
+Lo stato `scaduto` non è salvato: la vista `v_assegnazioni` lo calcola confrontando la scadenza con la data di
+oggi. Per questo le assegnazioni scadute aumentano con il passare dei giorni.
 
 ## API
 
-Tutte le rotte sono sotto `/api`. Corpo e risposte sono in JSON. Le rotte protette vogliono l'intestazione
-`Authorization: Bearer <token>`, con il token restituito dal login.
-
-**Le uniche API pubbliche sono login e registrazione** (oltre a `GET /api/health`). Tutte le altre richiedono il
-token, e molte anche un ruolo preciso.
+Le rotte sono sotto `/api` e usano JSON. Le rotte protette vogliono l'intestazione
+`Authorization: Bearer <token>`, con il token restituito dal login. Senza token rispondono solo
+`POST /utenti/register`, `POST /utenti/login` e `GET /health`.
 
 | Metodo | Rotta | Accesso | Note |
 |---|---|---|---|
@@ -166,10 +188,10 @@ token, e molte anche un ruolo preciso.
 | DELETE | `/utenti/:id` | docente | elimina uno studente; 409 se ha corsi assegnati |
 | GET | `/categorie` | autenticato | elenco delle categorie |
 | GET | `/corsi` | docente | filtri `?categoria=<id>&attivo=true\|false` |
-| GET | `/corsi/:id` | docente | dettaglio |
+| GET | `/corsi/:id` | docente | dettaglio di un corso |
 | POST | `/corsi` | docente | `{ titolo, descrizione?, categoriaId, durataOre, obbligatorio? }` |
 | PUT | `/corsi/:id` | docente | stesso corpo del POST |
-| PUT | `/corsi/:id/disattiva` · `/corsi/:id/attiva` | docente | cambia lo stato del corso |
+| PUT | `/corsi/:id/disattiva`, `/corsi/:id/attiva` | docente | cambia lo stato del corso |
 | DELETE | `/corsi/:id` | docente | 409 se il corso ha assegnazioni |
 | GET | `/assegnazioni-corsi` | autenticato | lo studente riceve solo le proprie; filtri `?stato= &categoria= &corso= &studente= &scadenzaDa= &scadenzaA=` |
 | GET | `/assegnazioni-corsi/:id` | autenticato | 404 se è di un altro studente |
@@ -180,9 +202,10 @@ token, e molte anche un ruolo preciso.
 | DELETE | `/assegnazioni-corsi/:id` | docente | elimina l'assegnazione |
 | GET | `/statistiche/academy` | docente | `?mese=AAAA-MM` oppure `?da=AAAA-MM&a=AAAA-MM`, più `&categoria=<id>&studente=<id>` |
 
-Le date sono nel formato `AAAA-MM-GG`. Gli stati sono `assegnato`, `completato`, `scaduto` e `annullato`.
+Le date sono nel formato `AAAA-MM-GG`. Gli stati delle assegnazioni sono `assegnato`, `completato`, `scaduto`
+e `annullato`.
 
-Esempio di risposta di `GET /api/statistiche/academy`:
+Risposta di `GET /api/statistiche/academy?mese=2026-11` (prima riga):
 
 ```json
 [
@@ -190,121 +213,116 @@ Esempio di risposta di `GET /api/statistiche/academy`:
 ]
 ```
 
+Gli errori hanno il corpo `{ "error": "messaggio" }`.
+
 | Codice | Quando |
 |---|---|
 | 400 | dati non validi; il messaggio dice quale campo |
-| 401 | token mancante, non valido o scaduto; oppure credenziali errate |
-| 403 | ruolo non autorizzato, ad esempio uno studente che chiama `POST /corsi` |
+| 401 | token mancante, non valido o scaduto, oppure credenziali errate |
+| 403 | ruolo non autorizzato, per esempio uno studente che chiama `POST /corsi` |
 | 404 | risorsa inesistente, o assegnazione di un altro studente |
-| 409 | conflitto: email già registrata, corso già assegnato e non completato, corso con assegnazioni da eliminare, completamento non possibile |
+| 409 | conflitto con i dati: email già registrata, corso già assegnato e non completato, corso o studente con assegnazioni da eliminare, completamento non possibile |
 
-### Regole e validazioni lato server
+### Regole
 
-Le regole sono controllate dall'API, non solo dall'interfaccia:
-- **Studente:** vede e completa solo le proprie assegnazioni. Su quelle degli altri riceve 404, così non scopre
-  nemmeno che esistono. Le statistiche e il catalogo sono riservati al docente.
-- **Corsi:**
-  - un corso non attivo non si può assegnare;
-  - un corso con assegnazioni non si può eliminare.
-- **Assegnazioni:**
-  - lo stesso corso non si può assegnare due volte allo stesso studente finché la prima assegnazione è aperta;
-  - i corsi si assegnano solo a utenti con ruolo studente;
-  - la data di assegnazione non può essere nel passato. In modifica si può lasciare quella già salvata, anche
-    se è passata, ma non spostarla su un altro giorno passato.
-- **Utenti:** email obbligatoria, valida e univoca; password da 8 a 72 caratteri; nome e cognome obbligatori.
-- **Dati dei corsi:** titolo obbligatorio (massimo 150 caratteri), categoria obbligatoria ed esistente, durata in
-  ore maggiore di zero.
-- **Date delle assegnazioni:**
-  - le date devono essere valide e la scadenza non può precedere l'assegnazione;
-  - lo stato `completato` richiede una data di completamento non futura e non precedente all'assegnazione;
-  - lo stato `scaduto` non si imposta a mano.
+L'API controlla tutte le regole, anche quelle che l'interfaccia già impedisce:
+- Lo studente vede e completa solo le proprie assegnazioni. Per quelle degli altri riceve 404, così non scopre
+  nemmeno che esistono.
+- Un corso non attivo non si assegna. Un corso con assegnazioni non si elimina.
+- I corsi si assegnano solo agli studenti, e lo stesso corso non si assegna due volte allo stesso studente
+  finché la prima assegnazione è aperta.
+- La data di assegnazione non può essere nel passato. In modifica si può tenere quella salvata, anche se è
+  passata, ma non spostarla su un altro giorno passato.
+- La scadenza non può precedere l'assegnazione. Lo stato `completato` vuole una data di completamento tra
+  l'assegnazione e oggi. Lo stato `scaduto` non si imposta a mano.
+- Utenti: nome, cognome ed email obbligatori, email valida e unica, password da 8 a 72 caratteri.
+- Corsi: titolo obbligatorio fino a 150 caratteri, categoria esistente, durata in ore maggiore di zero.
 
-Molte regole sono ripetute nel database come ultima difesa. Ci sono vincoli `CHECK`, chiavi esterne
-`ON DELETE RESTRICT` e un indice unico parziale sulle assegnazioni aperte.
+Il database ripete molte regole con vincoli `CHECK`, chiavi esterne `ON DELETE RESTRICT` e un indice unico
+parziale sulle assegnazioni aperte.
 
 ### Sicurezza
 
-- Le password sono salvate solo come hash **bcrypt** (costo 12).
-- L'autenticazione usa un **JWT** firmato, che scade dopo 8 ore. Il ruolo è letto dal token, che non si può
-  modificare senza invalidarlo.
-- Il login risponde sempre "Credenziali non valide", con un tempo di risposta costante, quindi non rivela quali
-  email sono registrate.
-- Le query SQL sono tutte parametrizzate.
-- Le operazioni a rischio di concorrenza, come completare, annullare e assegnare, controllano le condizioni e
-  scrivono in un'unica query.
+- Le password sono salvate come hash bcrypt, con costo 12.
+- I token JWT sono firmati e durano 8 ore. Il ruolo viene dal token, che non si può modificare senza
+  invalidarlo.
+- Il login risponde sempre "Credenziali non valide" e impiega lo stesso tempo anche per un'email non registrata,
+  quindi non rivela quali email esistono.
+- Tutte le query SQL sono parametrizzate.
+- Assegnare, modificare, completare e annullare sono una sola query con le condizioni dentro, così due richieste
+  contemporanee non si sovrappongono.
 
-## Test delle API con Postman
+## Test
 
-In `postman/` ci sono:
-- la collection `academy.postman_collection.json`, con 52 richieste in 8 cartelle:
-  1. Autenticazione;
-  2. Studenti e categorie;
-  3. Catalogo corsi;
-  4. Assegnazioni;
-  5. Area studente;
-  6. Statistiche;
-  7. Sicurezza;
-  8. Pulizia.
-- l'environment `local.postman_environment.json`.
+### API con Postman
 
-La collection fa da sola il login e salva i token. Prova sia i casi validi sia gli errori (400, 401, 403, 404 e
-409). Registra uno studente, crea un proprio corso e delle assegnazioni di prova e li elimina nella cartella
-finale, quindi lascia i dati come li ha trovati e si può rilanciare.
+In `postman/` ci sono la collection, con 52 richieste in 8 cartelle, e l'environment `Local`. La collection fa
+il login da sola, prova i casi validi e gli errori (400, 401, 403, 404, 409) e nell'ultima cartella elimina i
+dati che ha creato, quindi si può rilanciare.
 
 Con l'API avviata e i dati di test caricati:
 
 ```bash
-# con Postman CLI
-postman collection run postman/academy.postman_collection.json -e postman/local.postman_environment.json
-
-# oppure con newman
 npx newman run postman/academy.postman_collection.json -e postman/local.postman_environment.json
 ```
 
-In alternativa si importano i due file nell'app Postman, si sceglie l'environment *Local* e si lancia la
-collection con *Run*.
+Con Postman CLI il comando è `postman collection run` con gli stessi argomenti. Nell'app Postman importa i due
+file, scegli l'environment `Local` e lancia la collection con Run.
 
-## Test dell'interfaccia
+### Interfaccia
 
-`tests/ui-test.mjs` apre l'app in Edge senza finestra e prova le pagine dei due ruoli, da computer e da telefono
-(69 controlli). Servono database e API avviati, i dati di test appena caricati e Node.js 22. Il frontend lo
-avvia da solo sulla porta 5173; se è già avviato usa quello.
+`tests/ui-test.mjs` apre l'app in un browser senza finestra e prova le pagine dei due ruoli, da computer e da
+telefono (69 controlli). Prima di lanciarlo servono:
+- database e API avviati;
+- dati di test appena caricati;
+- `npm install` già fatto in `frontend/`.
 
 ```bash
 node tests/ui-test.mjs
 ```
 
-Alla fine rimette i dati com'erano (lo studente che registra lo toglie con `docker exec`), stampa il risultato ed
-esce con errore se un controllo fallisce. Gli screenshot vanno nella cartella temporanea del sistema
-(`academy-ui-test`). Per usare un altro browser basato su Chromium si mette il suo percorso nella variabile `BROWSER`.
+- Il test avvia il frontend sulla porta 5173, oppure usa quello già avviato.
+- Alla fine rimette i dati com'erano, stampa il risultato ed esce con codice 1 se un controllo fallisce.
+- Gli screenshot vanno nella cartella temporanea del sistema, in `academy-ui-test/shots`. Con
+  `node tests/ui-test.mjs <cartella>` vanno in `<cartella>/shots`.
+- Il browser predefinito è Edge nel percorso di Windows. Per un altro browser basato su Chromium, e sempre su
+  macOS e Linux, metti il percorso del programma nella variabile `BROWSER`.
+
+### Frontend
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
 
 ## Struttura del progetto
 
 ```
-api/                 API REST
-  index.js             avvio di Express, CORS, rotte, gestione errori
+api/
+  index.js           avvio di Express, CORS, rotte e gestione degli errori
   src/
-    routes/            URL → controller, con i controlli di token e ruolo
-    controllers/       leggono la richiesta HTTP e scrivono la risposta
-    services/          validazione e regole
-    repositories/      query SQL parametrizzate
-    middlewares/       autenticazione, ruoli, traduzione degli errori in codici HTTP
-    utils/             password, token, validazione, HttpError
-    config/            variabili d'ambiente e connessione al database
+    routes/          URL e controlli di token e ruolo
+    controllers/     leggono la richiesta HTTP e scrivono la risposta
+    services/        regole e validazione
+    repositories/    query SQL
+    middlewares/     autenticazione, ruoli, traduzione degli errori in codici HTTP
+    utils/           password, token, validazione, HttpError
+    config/          variabili d'ambiente e connessione al database
 db/
-  compose.yaml         PostgreSQL e pgAdmin
-  seed.sql             schema, vista v_assegnazioni e dati di test
-frontend/            React (Vite e Mantine)
-  public/images/       foto della vetrina
+  compose.yaml       PostgreSQL e pgAdmin
+  seed.sql           schema, vista v_assegnazioni e dati di test
+frontend/
+  public/images/     foto della vetrina
   src/
-    pages/             Vetrina, Login, registrazione, Home, I miei corsi, Catalogo corsi, Assegnazioni, Studenti, Statistiche
-    components/        layout e menu, form, tabelle, filtri, finestre di conferma
-    hooks/             useList: caricamento, filtri e messaggi delle pagine con elenco
-    data/              testi e immagini della vetrina
-    options.js         voci delle tendine (stati, categorie, corsi, studenti)
-    theme.js           colori, font e forme del mockup: tutti i colori sono qui
-    api.js             chiamate all'API
-    auth.js            sessione salvata nel browser
+    pages/           una pagina per rotta
+    components/      layout, form, tabelle, filtri, finestre di conferma
+    hooks/           caricamento di elenchi, filtri e voci delle tendine
+    data/            contenuti della vetrina
+    api.js           chiamate all'API
+    auth.js          sessione salvata nel browser
+    options.js       voci delle tendine
+    theme.js         tema Mantine e colori
 postman/             collection ed environment
 tests/               test dell'interfaccia
 ```
