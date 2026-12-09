@@ -1,0 +1,31 @@
+name: academy
+
+services:
+  db:
+    image: postgres:18
+    container_name: academy_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Admin123!
+      POSTGRES_DB: academy
+    ports:
+      - "5433:5432"
+    volumes:
+      - academy-data:/var/lib/postgresql
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: academy_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@academy.it
+      PGADMIN_DEFAULT_PASSWORD: Admin123!
+    ports:
+      - "5051:80"
+    volumes:
+      - academy-pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - db
+
+volumes:
+  academy-data:
+  academy-pgadmin-data:
