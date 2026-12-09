@@ -1,0 +1,10 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.bar > :not(button) {
+  flex: 1 1 180px;
+}
