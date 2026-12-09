@@ -1,0 +1,120 @@
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  background-color: var(--bg);
+}
+
+h1.mantine-Title-root {
+  letter-spacing: -0.02em;
+}
+
+.mantine-Paper-root {
+  background-color: var(--surface);
+}
+
+.mantine-Button-root {
+  --button-height-sm: 44px;
+  --button-padding-x-sm: 18px;
+  --button-fz-sm: 15px;
+}
+
+.mantine-Input-wrapper {
+  --input-height-sm: 44px;
+}
+
+.mantine-Input-input {
+  --input-bg: var(--bg);
+  --input-bd: var(--border-field);
+}
+
+.mantine-InputWrapper-label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.mantine-InputWrapper-required {
+  display: none;
+}
+
+.mantine-Checkbox-input {
+  border-color: var(--border-field);
+  background-color: var(--bg);
+}
+
+.mantine-Badge-root {
+  border: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.mantine-Table-th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mantine-Alert-root {
+  padding: 14px 18px;
+}
+
+.mantine-Alert-message {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.mantine-Modal-content {
+  --mantine-color-body: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.mantine-Modal-title {
+  font-family: var(--mantine-font-family-headings);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mantine-Modal-close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-field);
+  border-radius: 12px;
+}
+
+.mantine-NavLink-root {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.mantine-NavLink-root:not([data-active]) {
+  color: var(--text-soft);
+}
+
+.mantine-NavLink-label {
+  font-size: 15px;
+}
+
+.mantine-NavLink-root[data-active] .mantine-NavLink-label {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
