@@ -52,7 +52,7 @@ Chi apre una pagina dell'altro ruolo torna a `/app`. I permessi li controlla com
 |---|---|---|
 | Frontend | React 19, Vite, Mantine 9, React Router | `frontend/` |
 | API REST | Node.js 22, Express 5, JWT, bcrypt, pg | `api/` |
-| Database | PostgreSQL 18 e pgAdmin in Docker | `db/` |
+| Database | PostgreSQL 18 e pgAdmin in Docker | `compose.yaml`, `db/` |
 | Test | collection Postman, test dell'interfaccia in Node | `postman/`, `tests/` |
 
 ## Requisiti
@@ -68,47 +68,40 @@ I comandi partono dalla cartella del progetto.
 1. Avvia database e pgAdmin:
 
    ```bash
-   docker compose -f db/compose.yaml up -d
+   docker compose up -d
    ```
 
-2. Controlla che il database accetti connessioni, poi carica schema e dati di test:
+   Al primo avvio PostgreSQL carica da solo `db/seed.sql`, con schema e dati di test. Lo fa solo quando il volume
+   del database è vuoto: agli avvii successivi trovi i dati come li hai lasciati.
+
+2. Installa le dipendenze. Il comando installa anche quelle di `api/` e `frontend/`:
 
    ```bash
-   docker exec academy_db pg_isready -U admin
-   docker cp db/seed.sql academy_db:/tmp/seed.sql
-   docker exec academy_db psql -U admin -d academy -v ON_ERROR_STOP=1 -f /tmp/seed.sql
-   ```
-
-   - `pg_isready` deve rispondere `accepting connections`; se non lo fa, aspetta qualche secondo e riprova.
-   - Lo script cancella e ricrea tutto: rilancialo quando vuoi tornare ai dati iniziali.
-   - Il file si copia nel container invece di passarlo con `<`, perché il pipe di PowerShell rovina le lettere
-     accentate.
-   - Da Git Bash scrivi `MSYS_NO_PATHCONV=1` davanti all'ultimo comando, altrimenti Git Bash cambia il percorso
-     `/tmp/seed.sql`.
-
-3. Avvia l'API su http://localhost:3000:
-
-   ```bash
-   cd api
-   cp .env.example .env
    npm install
+   ```
+
+3. Avvia API e frontend insieme:
+
+   ```bash
    npm run dev
    ```
 
-   Nel prompt dei comandi di Windows (cmd) usa `copy` al posto di `cp`.
-
-4. In un altro terminale, dalla cartella del progetto, avvia il frontend su http://localhost:5173:
-
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
+   L'API risponde su http://localhost:3000 e il frontend su http://localhost:5173. Nel terminale le righe
+   iniziano con `[api]` o `[frontend]`.
 
 Apri http://localhost:5173 per la vetrina o http://localhost:5173/login per accedere con le credenziali di test.
 
-API e frontend si fermano con Ctrl+C. Per fermare database e pgAdmin usa `docker compose -f db/compose.yaml down`:
-i dati restano nel volume Docker e tornano al successivo `up`.
+Per tornare ai dati iniziali, con il database avviato:
+
+```bash
+npm run seed
+```
+
+Lo script cancella e ricrea tutte le tabelle.
+
+API e frontend si fermano con Ctrl+C. Per fermare database e pgAdmin usa `docker compose down`: i dati restano
+nel volume Docker e tornano al successivo `up`. Con `docker compose down -v` cancelli anche i volumi, e al
+successivo `up` il database riparte dai dati di test.
 
 ### Indirizzi
 
@@ -123,7 +116,8 @@ In pgAdmin il server va aggiunto a mano: host `db`, porta `5432`, utente `admin`
 
 ## Configurazione
 
-L'API legge `api/.env`. Per l'uso in locale `api/.env.example` va bene così com'è.
+L'API legge `api/.env`, già incluso nel repository con i valori per l'uso in locale. Se il file manca, copia
+`api/.env.example` in `api/.env`.
 
 | Variabile | Predefinito | Uso |
 |---|---|---|
@@ -270,8 +264,8 @@ file, scegli l'environment `Local` e lancia la collection con Run.
 `tests/ui-test.mjs` apre l'app in un browser senza finestra e prova le pagine dei due ruoli, da computer e da
 telefono (69 controlli). Prima di lanciarlo servono:
 - database e API avviati;
-- dati di test appena caricati;
-- `npm install` già fatto in `frontend/`.
+- dati di test appena caricati, con `npm run seed`;
+- `npm install` già fatto nella cartella del progetto.
 
 ```bash
 node tests/ui-test.mjs
@@ -295,18 +289,24 @@ npm run build
 ## Struttura del progetto
 
 ```
+compose.yaml         PostgreSQL e pgAdmin; al primo avvio carica db/seed.sql
+package.json         npm install, npm run dev e npm run seed per tutto il progetto
 api/
   index.js           avvio di Express, CORS, rotte e gestione degli errori
   src/
-    routes/          URL e controlli di token e ruolo
-    controllers/     leggono la richiesta HTTP e scrivono la risposta
-    services/        regole e validazione
-    repositories/    query SQL
-    middlewares/     autenticazione, ruoli, traduzione degli errori in codici HTTP
-    utils/           password, token, validazione, HttpError
-    config/          variabili d'ambiente e connessione al database
+    routes.js        monta i moduli su /api e raccoglie i loro messaggi per gli errori del database
+    core/            parti generiche, riutilizzabili in un altro progetto senza modifiche
+      config/        variabili d'ambiente e connessione al database
+      middlewares/   autenticazione, ruoli, traduzione degli errori in codici HTTP
+      utils/         password, token, HttpError, controlli generici su testo, date e id
+    modules/         una cartella per entità: users, categories, courses, assignments, statistics
+      courses/
+        courses.routes.js       URL e controlli di token e ruolo
+        courses.controller.js   legge la richiesta HTTP e scrive la risposta
+        courses.service.js      regole
+        courses.repository.js   query SQL
+        courses.validation.js   controlli sui dati e messaggi dei vincoli del database
 db/
-  compose.yaml       PostgreSQL e pgAdmin
   seed.sql           schema, vista v_assegnazioni e dati di test
 frontend/
   public/images/     foto della vetrina

@@ -1,0 +1,12 @@
+{
+  "name": "academy",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix api install && npm --prefix frontend install",
+    "dev": "concurrently -n api,frontend -c blue,green \"npm --prefix api run dev\" \"npm --prefix frontend run dev\"",
+    "seed": "docker exec academy_db psql -U admin -d academy -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/seed.sql"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
