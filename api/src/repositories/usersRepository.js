@@ -15,12 +15,12 @@ export async function findByEmailWithHash(email) {
   return rows[0];
 }
 
-export async function insert({ nome, cognome, email, passwordHash }) {
+export async function insert({ firstName, lastName, email, passwordHash }) {
   const { rows } = await pool.query(
     `INSERT INTO utenti (nome, cognome, email, password_hash)
      VALUES ($1, $2, $3, $4)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [nome, cognome, email, passwordHash]
+    [firstName, lastName, email, passwordHash]
   );
   return rows[0];
 }

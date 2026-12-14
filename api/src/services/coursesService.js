@@ -7,11 +7,11 @@ const NOT_FOUND = 'Corso non trovato';
 function toSave(data) {
   validateCourse(data);
   return {
-    titolo: data.titolo.trim(),
-    descrizione: data.descrizione?.trim() || null,
-    categoriaId: Number(data.categoriaId),
-    durataOre: data.durataOre,
-    obbligatorio: data.obbligatorio ?? false,
+    title: data.titolo.trim(),
+    description: data.descrizione?.trim() || null,
+    categoryId: Number(data.categoriaId),
+    durationHours: data.durataOre,
+    mandatory: data.obbligatorio ?? false,
   };
 }
 
@@ -35,8 +35,8 @@ export async function update(id, data) {
   return coursesRepository.findById(id);
 }
 
-export async function setActive(id, attivo) {
-  if (!await coursesRepository.setActive(id, attivo)) throw new HttpError(404, NOT_FOUND);
+export async function setActive(id, active) {
+  if (!await coursesRepository.setActive(id, active)) throw new HttpError(404, NOT_FOUND);
   return coursesRepository.findById(id);
 }
 

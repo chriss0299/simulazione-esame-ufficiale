@@ -9,8 +9,8 @@ const normalizeEmail = (email) => email.trim().toLowerCase();
 export async function register(data) {
   validateRegistration(data);
   return usersRepository.insert({
-    nome: data.nome.trim(),
-    cognome: data.cognome.trim(),
+    firstName: data.nome.trim(),
+    lastName: data.cognome.trim(),
     email: normalizeEmail(data.email),
     passwordHash: await hashPassword(data.password),
   });

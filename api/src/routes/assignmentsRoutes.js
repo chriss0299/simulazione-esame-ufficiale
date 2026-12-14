@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as assignmentsController from '../controllers/assignmentsController.js';
-import { authenticate, docenteOnly, studenteOnly } from '../middlewares/auth.js';
+import { authenticate, teacherOnly, studentOnly } from '../middlewares/auth.js';
 
 const router = Router();
 
@@ -8,10 +8,10 @@ router.use(authenticate);
 
 router.get('/', assignmentsController.list);
 router.get('/:id', assignmentsController.get);
-router.post('/', docenteOnly, assignmentsController.create);
-router.put('/:id', docenteOnly, assignmentsController.update);
-router.delete('/:id', docenteOnly, assignmentsController.remove);
-router.put('/:id/completa', studenteOnly, assignmentsController.complete);
-router.put('/:id/annulla', docenteOnly, assignmentsController.cancel);
+router.post('/', teacherOnly, assignmentsController.create);
+router.put('/:id', teacherOnly, assignmentsController.update);
+router.delete('/:id', teacherOnly, assignmentsController.remove);
+router.put('/:id/completa', studentOnly, assignmentsController.complete);
+router.put('/:id/annulla', teacherOnly, assignmentsController.cancel);
 
 export default router;

@@ -1,6 +1,6 @@
 import { HttpError } from './HttpError.js';
 
-export const STATI = ['assegnato', 'completato', 'scaduto', 'annullato'];
+export const STATUSES = ['assegnato', 'completato', 'scaduto', 'annullato'];
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -94,7 +94,7 @@ export function validateNewAssignment(data) {
 export function validateAssignmentUpdate(data) {
   if (!isValidDate(data.dataAssegnazione)) throw new HttpError(400, 'Data di assegnazione obbligatoria (formato AAAA-MM-GG)');
   if (!isValidDate(data.dataScadenza)) throw new HttpError(400, 'Data di scadenza obbligatoria (formato AAAA-MM-GG)');
-  if (!STATI.includes(data.stato)) throw new HttpError(400, `Lo stato deve essere uno tra: ${STATI.join(', ')}`);
+  if (!STATUSES.includes(data.stato)) throw new HttpError(400, `Lo stato deve essere uno tra: ${STATUSES.join(', ')}`);
   if (data.stato === 'scaduto') {
     throw new HttpError(400, 'Lo stato scaduto non si imposta: diventa scaduto da solo quando la scadenza è passata');
   }
@@ -133,24 +133,24 @@ export function parseCourseFilters({ categoria, attivo }) {
     throw new HttpError(400, 'Il filtro attivo deve essere true o false');
   }
   return {
-    categoriaId: parseOptionalId(categoria, 'categoria'),
-    attivo: attivo === undefined ? null : attivo === 'true',
+    categoryId: parseOptionalId(categoria, 'categoria'),
+    active: attivo === undefined ? null : attivo === 'true',
   };
 }
 
 export function parseAssignmentFilters({ stato, categoria, corso, studente, scadenzaDa, scadenzaA }) {
-  if (stato !== undefined && !STATI.includes(stato)) {
-    throw new HttpError(400, `Il filtro stato deve essere uno tra: ${STATI.join(', ')}`);
+  if (stato !== undefined && !STATUSES.includes(stato)) {
+    throw new HttpError(400, `Il filtro stato deve essere uno tra: ${STATUSES.join(', ')}`);
   }
   const filters = {
-    stato: stato ?? null,
-    categoriaId: parseOptionalId(categoria, 'categoria'),
-    corsoId: parseOptionalId(corso, 'corso'),
-    studenteId: parseOptionalId(studente, 'studente'),
-    scadenzaDa: parseOptionalDate(scadenzaDa, 'scadenzaDa'),
-    scadenzaA: parseOptionalDate(scadenzaA, 'scadenzaA'),
+    status: stato ?? null,
+    categoryId: parseOptionalId(categoria, 'categoria'),
+    courseId: parseOptionalId(corso, 'corso'),
+    studentId: parseOptionalId(studente, 'studente'),
+    dueFrom: parseOptionalDate(scadenzaDa, 'scadenzaDa'),
+    dueTo: parseOptionalDate(scadenzaA, 'scadenzaA'),
   };
-  if (filters.scadenzaDa && filters.scadenzaA && filters.scadenzaA < filters.scadenzaDa) {
+  if (filters.dueFrom && filters.dueTo && filters.dueTo < filters.dueFrom) {
     throw new HttpError(400, 'Nel filtro scadenza la data finale non può precedere quella iniziale');
   }
   return filters;
@@ -158,16 +158,16 @@ export function parseAssignmentFilters({ stato, categoria, corso, studente, scad
 
 export function parseStatisticsFilters({ mese, da, a, categoria, studente }) {
   const filters = {
-    mese: parseOptionalMonth(mese, 'mese'),
-    da: parseOptionalMonth(da, 'da'),
-    a: parseOptionalMonth(a, 'a'),
-    categoriaId: parseOptionalId(categoria, 'categoria'),
-    studenteId: parseOptionalId(studente, 'studente'),
+    month: parseOptionalMonth(mese, 'mese'),
+    from: parseOptionalMonth(da, 'da'),
+    to: parseOptionalMonth(a, 'a'),
+    categoryId: parseOptionalId(categoria, 'categoria'),
+    studentId: parseOptionalId(studente, 'studente'),
   };
-  if (filters.mese && (filters.da || filters.a)) {
+  if (filters.month && (filters.from || filters.to)) {
     throw new HttpError(400, 'Usa il filtro mese oppure il periodo (da, a), non entrambi');
   }
-  if (filters.da && filters.a && filters.a < filters.da) {
+  if (filters.from && filters.to && filters.to < filters.from) {
     throw new HttpError(400, 'Nel periodo il mese finale non può precedere quello iniziale');
   }
   return filters;

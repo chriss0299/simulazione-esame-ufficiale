@@ -9,11 +9,11 @@ import {
 const NOT_FOUND = 'Assegnazione non trovata';
 const CHANGED = "L'assegnazione è stata modificata nel frattempo, riprova";
 
-const isDocente = (user) => user.role === 'docente';
+const isTeacher = (user) => user.role === 'docente';
 
 async function findVisible(id, user) {
   const assignment = await assignmentsRepository.findById(id);
-  if (!assignment || (!isDocente(user) && assignment.studenteId !== user.id)) {
+  if (!assignment || (!isTeacher(user) && assignment.studenteId !== user.id)) {
     throw new HttpError(404, NOT_FOUND);
   }
   return assignment;
@@ -21,7 +21,7 @@ async function findVisible(id, user) {
 
 export function list(query, user) {
   const filters = parseAssignmentFilters(query);
-  if (!isDocente(user)) filters.studenteId = user.id;
+  if (!isTeacher(user)) filters.studentId = user.id;
   return assignmentsRepository.findAll(filters);
 }
 
@@ -29,36 +29,35 @@ export function get(id, user) {
   return findVisible(id, user);
 }
 
-async function explainCreateRefusal({ corsoId, studenteId }) {
-  const course = await coursesRepository.findById(corsoId);
+async function explainCreateRefusal({ courseId, studentId }) {
+  const course = await coursesRepository.findById(courseId);
   if (!course) throw new HttpError(400, 'Corso inesistente');
   if (!course.attivo) throw new HttpError(400, 'Il corso non è attivo e non può essere assegnato');
-  const user = await usersRepository.findById(studenteId);
+  const user = await usersRepository.findById(studentId);
   if (!user) throw new HttpError(400, 'Studente inesistente');
   if (user.ruolo !== 'studente') throw new HttpError(400, 'I corsi si possono assegnare solo agli studenti');
   throw new HttpError(409, CHANGED);
 }
 
 export async function create(data) {
+  const assignedDate = data.dataAssegnazione ?? today();
+  validateNewAssignment({ ...data, dataAssegnazione: assignedDate });
   const assignment = {
-    corsoId: data.corsoId,
-    studenteId: data.studenteId,
-    dataAssegnazione: data.dataAssegnazione ?? today(),
-    dataScadenza: data.dataScadenza,
+    courseId: Number(data.corsoId),
+    studentId: Number(data.studenteId),
+    assignedDate,
+    dueDate: data.dataScadenza,
   };
-  validateNewAssignment(assignment);
-  assignment.corsoId = Number(assignment.corsoId);
-  assignment.studenteId = Number(assignment.studenteId);
 
   const id = await assignmentsRepository.insertIfAllowed(assignment);
   if (!id) await explainCreateRefusal(assignment);
   return assignmentsRepository.findById(id);
 }
 
-async function explainUpdateRefusal(id, { dataAssegnazione }) {
+async function explainUpdateRefusal(id, { assignedDate }) {
   const assignment = await assignmentsRepository.findById(id);
   if (!assignment) throw new HttpError(404, NOT_FOUND);
-  if (dataAssegnazione !== assignment.dataAssegnazione && dataAssegnazione < today()) {
+  if (assignedDate !== assignment.dataAssegnazione && assignedDate < today()) {
     throw new HttpError(400, PAST_ASSIGNMENT);
   }
   throw new HttpError(409, CHANGED);
@@ -66,13 +65,14 @@ async function explainUpdateRefusal(id, { dataAssegnazione }) {
 
 export async function update(id, data) {
   validateAssignmentUpdate(data);
-  const updated = await assignmentsRepository.updateIfAllowed(id, {
-    dataAssegnazione: data.dataAssegnazione,
-    dataScadenza: data.dataScadenza,
-    stato: data.stato,
-    dataCompletamento: data.stato === 'completato' ? data.dataCompletamento : null,
-  });
-  if (!updated) await explainUpdateRefusal(id, data);
+  const changes = {
+    assignedDate: data.dataAssegnazione,
+    dueDate: data.dataScadenza,
+    status: data.stato,
+    completedDate: data.stato === 'completato' ? data.dataCompletamento : null,
+  };
+  const updated = await assignmentsRepository.updateIfAllowed(id, changes);
+  if (!updated) await explainUpdateRefusal(id, changes);
   return assignmentsRepository.findById(id);
 }
 

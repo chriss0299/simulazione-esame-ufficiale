@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import * as coursesController from '../controllers/coursesController.js';
-import { authenticate, docenteOnly } from '../middlewares/auth.js';
+import { authenticate, teacherOnly } from '../middlewares/auth.js';
 
 const router = Router();
 
-router.use(authenticate, docenteOnly);
+router.use(authenticate, teacherOnly);
 
 router.get('/', coursesController.list);
 router.get('/:id', coursesController.get);

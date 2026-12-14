@@ -13,7 +13,7 @@ const SELECT_ASSIGNMENTS = `
   JOIN categorie cat ON cat.id = c.categoria_id
   JOIN utenti u      ON u.id = a.studente_id`;
 
-export async function findAll({ studenteId, stato, categoriaId, corsoId, scadenzaDa, scadenzaA }) {
+export async function findAll({ studentId, status, categoryId, courseId, dueFrom, dueTo }) {
   const { rows } = await pool.query(
     `${SELECT_ASSIGNMENTS}
      WHERE ($1::int IS NULL OR a.studente_id = $1)
@@ -23,7 +23,7 @@ export async function findAll({ studenteId, stato, categoriaId, corsoId, scadenz
        AND ($5::date IS NULL OR a.data_scadenza >= $5)
        AND ($6::date IS NULL OR a.data_scadenza <= $6)
      ORDER BY a.data_assegnazione DESC, a.id DESC`,
-    [studenteId, stato, categoriaId, corsoId, scadenzaDa, scadenzaA]
+    [studentId, status, categoryId, courseId, dueFrom, dueTo]
   );
   return rows;
 }
@@ -33,36 +33,36 @@ export async function findById(id) {
   return rows[0];
 }
 
-export async function insertIfAllowed({ corsoId, studenteId, dataAssegnazione, dataScadenza }) {
+export async function insertIfAllowed({ courseId, studentId, assignedDate, dueDate }) {
   const { rows } = await pool.query(
     `INSERT INTO assegnazioni_corsi (corso_id, studente_id, data_assegnazione, data_scadenza)
      SELECT $1::int, $2::int, $3::date, $4::date
      WHERE EXISTS (SELECT 1 FROM corsi WHERE id = $1 AND attivo)
        AND EXISTS (SELECT 1 FROM utenti WHERE id = $2 AND ruolo = 'studente')
      RETURNING id`,
-    [corsoId, studenteId, dataAssegnazione, dataScadenza]
+    [courseId, studentId, assignedDate, dueDate]
   );
   return rows[0]?.id;
 }
 
-export async function updateIfAllowed(id, { dataAssegnazione, dataScadenza, stato, dataCompletamento }) {
+export async function updateIfAllowed(id, { assignedDate, dueDate, status, completedDate }) {
   const { rows } = await pool.query(
     `UPDATE assegnazioni_corsi
      SET data_assegnazione = $2, data_scadenza = $3, stato = $4, data_completamento = $5
      WHERE id = $1 AND (data_assegnazione = $2::date OR $2::date >= CURRENT_DATE)
      RETURNING id`,
-    [id, dataAssegnazione, dataScadenza, stato, dataCompletamento]
+    [id, assignedDate, dueDate, status, completedDate]
   );
   return rows[0]?.id;
 }
 
-export async function completeIfOwnOpen(id, studenteId) {
+export async function completeIfOwnOpen(id, studentId) {
   const { rows } = await pool.query(
     `UPDATE assegnazioni_corsi
      SET stato = 'completato', data_completamento = CURRENT_DATE
      WHERE id = $1 AND studente_id = $2 AND stato = 'assegnato' AND data_assegnazione <= CURRENT_DATE
      RETURNING id`,
-    [id, studenteId]
+    [id, studentId]
   );
   return rows[0]?.id;
 }
@@ -80,7 +80,7 @@ export async function deleteById(id) {
   return rows[0]?.id;
 }
 
-export async function statistics({ mese, da, a, categoriaId, studenteId }) {
+export async function statistics({ month, from, to, categoryId, studentId }) {
   const { rows } = await pool.query(
     `SELECT to_char(s.data_assegnazione, 'YYYY-MM') AS mese,
             cat.nome                                AS categoria,
@@ -99,7 +99,7 @@ export async function statistics({ mese, da, a, categoriaId, studenteId }) {
        AND ($5::int  IS NULL OR s.studente_id = $5)
      GROUP BY mese, cat.nome
      ORDER BY mese, categoria`,
-    [mese, da, a, categoriaId, studenteId]
+    [month, from, to, categoryId, studentId]
   );
   return rows;
 }

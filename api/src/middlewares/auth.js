@@ -28,5 +28,5 @@ export function requireRole(...allowedRoles) {
   };
 }
 
-export const docenteOnly = requireRole('docente');
-export const studenteOnly = requireRole('studente');
+export const teacherOnly = requireRole('docente');
+export const studentOnly = requireRole('studente');
